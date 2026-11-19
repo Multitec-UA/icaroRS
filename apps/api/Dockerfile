@@ -27,6 +27,15 @@ COPY --from=jre /opt/java/openjdk /opt/java/openjdk
 ENV JAVA_HOME=/opt/java/openjdk
 ENV PATH="/opt/java/openjdk/bin:${PATH}"
 
+# Java4Shell (CVE-2026-114938) mitigation: turn off the OpenJDK Base64
+# intrinsic, whose AVX-512 VBMI path writes out of bounds. Cloud Run gives no
+# choice of CPU, so it may have VBMI. JAVA_TOOL_OPTIONS is read by every
+# JVM in the image, including the one jpype starts inside the convert worker.
+# The JVM prints "Picked up JAVA_TOOL_OPTIONS" on stderr; the worker returns
+# its outcome in a file, so that line is harmless. Keep this even after the
+# patched JDK lands: the cost is a slower Base64 that convert does not need.
+ENV JAVA_TOOL_OPTIONS="-XX:-UseBASE64Intrinsics"
+
 # uv binaries.
 COPY --from=uv /uv /uvx /bin/
 
