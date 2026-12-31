@@ -12,11 +12,12 @@
 # the server proxies /api/* to ICARO_API_ORIGIN (a RUNTIME env, read at boot in
 # next.config.ts rewrites()).
 
-# Node runtime for every stage. Keep it on a patched release line: 22.23.4 is
-# the 22.x fix for the Oct 21, 2026 security release (CVE-2026-111497, Brotli
-# decoder OOB write); Node 20 is EOL and gets no fix. Debian bookworm, the
-# base main chose for its own image fixes (0a713da).
-ARG NODE_VERSION=22.23.4
+# Node runtime for every stage. Keep it on a patched release line: 22.24.0's
+# bookworm-slim image (2026-12-19) carries the Debian fixes for glibc
+# (deb12u15), PAM (deb12u3), shadow 4.13.1, util-linux (deb12u4) and zlib
+# (deb12u1); 22.23.4 also fixed CVE-2026-111497. Node 20 is EOL and gets no
+# fix. Debian bookworm, the base main chose for its own image fixes (0a713da).
+ARG NODE_VERSION=22.24.0
 
 # --- deps --------------------------------------------------------------------
 FROM node:${NODE_VERSION}-bookworm-slim AS deps
